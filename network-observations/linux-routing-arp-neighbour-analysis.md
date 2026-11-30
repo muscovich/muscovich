@@ -271,3 +271,43 @@ Use the default gateway shown by your own configuration. Compare that gateway IP
 Windows' `route print -4` and `Get-NetRoute` expose the IPv4 routing view; `Get-NetNeighbor` and `arp -a` expose cached local address-to-link-layer mappings. These are snapshots. They do not prove that an ARP exchange occurred during the observation period. For an off-link destination, the host normally resolves the local router's MAC address, while the IP packet retains the remote destination IP.
 
 **Evidence status:** Windows-native procedure prepared. No interface, gateway, MAC address, or ARP packet is claimed as observed until actual local output is supplied.
+
+
+## 14. Windows 11 execution evidence - user-supplied output
+
+**Execution status:** Read-only PowerShell inspection performed by the user on 30 November 2026. Private addresses and MAC addresses are intentionally redacted in this public write-up.
+
+### Observations
+
+| Item | Observed result |
+|---|---|
+| Active physical interface | Ethernet 2 |
+| Adapter description | ASIX USB to Gigabit Ethernet Family Adapter |
+| Interface index | 17 |
+| IPv4 address | Private address in the 192.168.31.0/24 subnet (host address redacted) |
+| Default gateway | 192.168.31.1 |
+| DNS configuration | Cloudflare IPv4 and IPv6 resolver addresses were listed |
+| Additional virtual interface | Hyper-V Default Switch, with a 172.18.192.1 host-side address |
+| Disconnected interfaces | Bluetooth PAN and Realtek PCIe GbE |
+| Default IPv4 route | 0.0.0.0/0 via 192.168.31.1 |
+| Default route interface | Ethernet 2 |
+| Default route metric | 25 |
+| Local subnet route | 192.168.31.0/24, on-link |
+| Gateway neighbour entry | Present on interface 17, state Reachable |
+| Other neighbour states | Both Stale and Reachable entries appeared |
+| MAC addresses | Redacted |
+| ARP packet capture | Not supplied |
+
+### Interpretation
+
+The route table and interface configuration agree: the active Ethernet 2 interface has an address in the 192.168.31.0/24 network, and the default route uses 192.168.31.1 as its next hop. The on-link route for 192.168.31.0/24 indicates that destinations in that subnet are treated as directly reachable on the local link.
+
+The neighbour cache contains an entry for the default gateway on the same interface, marked Reachable at the time of the snapshot. This supports the conclusion that Windows had a recently confirmed link-layer neighbour mapping for the gateway. The MAC address is omitted from this public report.
+
+The Hyper-V Default Switch is a separate virtual interface and has its own local subnet route. It should not be confused with the physical Ethernet default route. Stale neighbour entries are not automatically evidence of a fault; neighbour state is time-dependent.
+
+### Evidence-based conclusion
+
+The Windows routing table selects the Ethernet 2 interface and the configured default gateway for off-subnet IPv4 traffic. The neighbour cache showed the gateway as Reachable during the inspection. This is evidence of the local routing and neighbour-cache state, not a packet capture proving when an ARP request/reply occurred.
+
+**Privacy note:** Host IP, MAC addresses, DNS suffixes, and other device-specific identifiers have been redacted or generalised before publication.
