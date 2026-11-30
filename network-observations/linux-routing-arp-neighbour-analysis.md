@@ -210,3 +210,64 @@ Record the commands, environment, interface and route summary, neighbor states, 
 Linux routing and neighbor discovery work together but answer different questions. The routing table selects an outgoing path and next hop; ARP resolves an IPv4 next hop on the local link. Neighbor-cache state is time-dependent, and a missing ARP capture does not establish that resolution did not occur. No specific interface, gateway, MAC address, or packet sequence is claimed without device evidence.
 
 **Follow-up:** Run the read-only commands locally and add redacted outputs and packet observations before marking the live experiment as executed.
+
+
+## 13. Windows 11 alternative - routes and ARP neighbour cache
+
+The Linux commands above are retained for Linux researchers. On Windows 11, the following read-only PowerShell commands cover the equivalent local routing and neighbour-cache concepts. No Linux VM is required.
+
+### Step 1 - Record interfaces and addresses
+
+```powershell
+Get-NetIPConfiguration | Format-List InterfaceAlias,InterfaceIndex,IPv4Address,IPv4DefaultGateway,DNSServer
+```
+
+For a second view:
+
+```powershell
+ipconfig /all
+```
+
+Redact the computer name, physical/MAC addresses, DNS suffixes, and public IP details before sharing output.
+
+### Step 2 - Inspect the routing table
+
+```powershell
+route print -4
+Get-NetRoute -AddressFamily IPv4 |
+    Sort-Object DestinationPrefix,RouteMetric |
+    Format-Table DestinationPrefix,NextHop,InterfaceAlias,RouteMetric -AutoSize
+```
+
+The default route is normally represented by destination prefix `0.0.0.0/0`. Identify the selected interface and next hop from the local output; do not assume a particular gateway address.
+
+### Step 3 - Inspect the neighbour cache
+
+```powershell
+Get-NetNeighbor -AddressFamily IPv4 |
+    Format-Table InterfaceAlias,IPAddress,LinkLayerAddress,State -AutoSize
+arp -a
+```
+
+Record only the relevant gateway entry and redact its link-layer address in any public write-up. An empty or stale entry is a valid snapshot, not proof of a fault.
+
+### Step 4 - Correlate the route and neighbour entry
+
+Use the default gateway shown by your own configuration. Compare that gateway IP with the neighbour-cache entry on the same interface. This is a read-only comparison; do not clear the cache or modify routes to force a result.
+
+### Windows evidence table
+
+| Item | Evidence status |
+|---|---|
+| Windows interface configuration | Not yet collected |
+| IPv4 routing table | Not yet collected |
+| Default route and interface | Not yet collected |
+| Neighbour-cache snapshot | Not yet collected |
+| ARP packet capture | Optional; not collected |
+| Redaction review | Required before publishing |
+
+### Interpretation
+
+Windows' `route print -4` and `Get-NetRoute` expose the IPv4 routing view; `Get-NetNeighbor` and `arp -a` expose cached local address-to-link-layer mappings. These are snapshots. They do not prove that an ARP exchange occurred during the observation period. For an off-link destination, the host normally resolves the local router's MAC address, while the IP packet retains the remote destination IP.
+
+**Evidence status:** Windows-native procedure prepared. No interface, gateway, MAC address, or ARP packet is claimed as observed until actual local output is supplied.
