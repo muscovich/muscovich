@@ -287,3 +287,40 @@ Paste the relevant output into the observation table in Section 6. Remove any lo
 The commands above do not provide a packet-level view of ClientHello and ServerHello. Wireshark can provide that view if it is already installed and the user captures their own connection. The TLS interpretation and limitations in Sections 2, 7, 9, and 12 still apply.
 
 **Evidence status:** Procedure adapted for Windows 11; live execution output remains pending. No negotiated TLS values or certificate identity are asserted.
+
+
+## 14. Windows 11 execution evidence - user-supplied output
+
+**Execution status:** Executed by the user in Windows PowerShell on 30 November 2026. The following is a redacted interpretation of the supplied `curl.exe -Iv https://example.com/` output.
+
+### Observations
+
+| Item | Observed result |
+|---|---|
+| Client | curl 8.22.0 (shown in User-Agent) |
+| TLS backend | Schannel (Windows TLS backend, shown in diagnostics) |
+| DNS result | Two IPv4 addresses returned; no IPv6 address returned in this lookup |
+| Connection | TCP connection to example.com:443 established |
+| ALPN offer | HTTP/1.1 |
+| ALPN result | Server accepted HTTP/1.1 |
+| HTTP request | HEAD / |
+| HTTP response | HTTP/1.1 200 OK |
+| Server header | cloudflare |
+| Certificate subject/issuer/SAN | Not shown in supplied output |
+| Negotiated TLS version/cipher | Not shown in supplied output |
+| Explicit certificate verification line | Not shown in supplied output |
+| Packet capture | Not supplied |
+
+### Interpretation
+
+The output shows that curl established a connection to the HTTPS endpoint, completed the request, and received an HTTP 200 response. Schannel was used as the TLS backend. The diagnostics show that the client offered HTTP/1.1 through ALPN and the server accepted HTTP/1.1.
+
+The supplied output does **not** expose the negotiated TLS version, cipher suite, certificate subject, issuer, SAN, or an explicit certificate verification result. No values for those fields are inferred. The absence of a reported TLS error alongside a completed HTTPS request is consistent with the normal Windows certificate-validation path succeeding for this request, but the output is not a detailed certificate-chain report.
+
+The Schannel renegotiation messages were reported by curl during the connection. They are recorded as observed diagnostics; this output alone is insufficient to determine why the peer requested renegotiation or to classify it as a security issue.
+
+### Evidence-based conclusion
+
+A Windows curl client using Schannel connected to example.com over HTTPS, negotiated HTTP/1.1 via ALPN, and received HTTP 200 OK. The TLS version, cipher, and certificate identity remain unverified from this evidence. A follow-up certificate inspection would be needed to record those fields.
+
+**Privacy note:** Local interface addresses, source ports, and other local network identifiers have been omitted from this public research record.
