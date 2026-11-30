@@ -227,3 +227,63 @@ For a full TLS 1.3 handshake using certificate authentication, the client sends 
 TLS handshake inspection can establish which parameters a particular client offered and which the server selected, while certificate verification establishes whether the client accepted the server identity under its trust and hostname checks. A passive TLS 1.3 capture does not expose all handshake contents or application data. No particular negotiated version, cipher suite, certificate identity, or verification result is claimed here because the user's command output and capture were not available.
 
 **Follow-up:** Run the OpenSSL and curl commands from the target machine with verification enabled, then add the actual negotiated values, certificate SAN/issuer, verification result, and Wireshark observations.
+
+
+## 13. Windows 11 alternative - PowerShell and curl
+
+This section provides a Windows-native route through the same learning objectives. It does not require a Linux VM or changing certificate settings.
+
+### Environment record
+
+Open PowerShell and run:
+
+```powershell
+$PSVersionTable.PSVersion
+curl.exe --version
+```
+
+### Inspect a normal TLS connection
+
+Run:
+
+```powershell
+curl.exe -Iv https://example.com/
+```
+
+Keep the default certificate verification enabled. Record the TLS version, cipher, certificate verification message, ALPN/HTTP protocol, and HTTP status if curl reports them. The exact diagnostic lines depend on the curl build and its TLS backend.
+
+Then run a normal PowerShell web request:
+
+```powershell
+try {
+    $response = Invoke-WebRequest -Uri "https://example.com/" -Method Head
+    [pscustomobject]@{
+        StatusCode = [int]$response.StatusCode
+        HttpVersion = $response.BaseResponse.Version.ToString()
+        Server = $response.Headers["Server"]
+    } | Format-List
+}
+catch {
+    $_.Exception.Message
+}
+```
+
+This confirms only what the local PowerShell client observed. Do not use options or callbacks that ignore certificate errors.
+
+### Evidence record
+
+Paste the relevant output into the observation table in Section 6. Remove any local proxy, internal hostname, or other private environment details before publishing. Do not include private keys or TLS key-log files.
+
+| Evidence item | Status |
+|---|---|
+| PowerShell and curl versions | Not yet collected from user's PC |
+| curl TLS diagnostics | Not yet collected |
+| Certificate verification | Not yet collected |
+| HTTP response details | Not yet collected |
+| Packet capture | Optional; not required for the Windows alternative |
+
+### Windows-specific limitation
+
+The commands above do not provide a packet-level view of ClientHello and ServerHello. Wireshark can provide that view if it is already installed and the user captures their own connection. The TLS interpretation and limitations in Sections 2, 7, 9, and 12 still apply.
+
+**Evidence status:** Procedure adapted for Windows 11; live execution output remains pending. No negotiated TLS values or certificate identity are asserted.
