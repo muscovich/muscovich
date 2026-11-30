@@ -210,3 +210,76 @@ Record environment, exact read-only commands, chain inventory, interpretations o
 nftables applies ordered rules at Netfilter hooks. Correct interpretation requires identifying the chain type, hook, policy, match conditions, and verdicts. Socket inspection adds context but does not prove remote reachability. No conclusion about the user's host firewall policy or exposed services is made because its ruleset and socket output were not supplied.
 
 **Follow-up:** Inspect the local ruleset with read-only commands, redact sensitive details, and add the actual chain inventory and socket correlation before marking the live inspection as executed.
+
+
+## 13. Windows 11 alternative - Windows Defender Firewall inspection
+
+The nftables sections above apply to Linux. Windows 11 uses Windows Defender Firewall rather than nftables. This read-only alternative examines firewall profile state, a small summary of enabled rules, and local listening sockets without changing policy.
+
+### Step 1 - Inspect firewall profiles
+
+Run in PowerShell:
+
+```powershell
+Get-NetFirewallProfile |
+    Format-Table Name,Enabled,DefaultInboundAction,DefaultOutboundAction -AutoSize
+```
+
+Record the Domain, Private, and Public profile values that are present. A profile's default action is not a complete description of effective filtering; individual rules and other network controls also matter.
+
+### Step 2 - Summarise enabled rules
+
+```powershell
+$rules = Get-NetFirewallRule -PolicyStore ActiveStore -Enabled True
+$rules |
+    Group-Object Direction,Action |
+    Select-Object Name,Count |
+    Format-Table -AutoSize
+```
+
+Inspect a limited sample of enabled rules:
+
+```powershell
+$rules |
+    Select-Object -First 15 DisplayName,Direction,Action,Profile,PolicyStoreSourceType |
+    Format-Table -AutoSize
+```
+
+This is a summary, not a full effective-policy audit. Rule display names alone do not establish which addresses, ports, programs, or services match. Do not disable, enable, or edit rules as part of this exercise.
+
+### Step 3 - Inspect local listening sockets
+
+```powershell
+Get-NetTCPConnection -State Listen |
+    Sort-Object LocalAddress,LocalPort |
+    Format-Table LocalAddress,LocalPort,OwningProcess -AutoSize
+```
+
+This lists local TCP listeners. It does not prove that they are reachable from another device or from the internet. A socket bound to loopback, for example, is not equivalent to a listener bound to every interface.
+
+### Step 4 - Interpret carefully
+
+For a service of interest, correlate its listening address and port with the relevant firewall rule conditions. If the rule's port/program/address filters have not been inspected, mark the relationship as unknown rather than inferring it from the rule name.
+
+Do not perform an external connectivity test unless the second device and network are explicitly yours or authorised for the lab. This exercise can be completed as a local configuration review.
+
+### Windows evidence table
+
+| Item | Evidence status |
+|---|---|
+| Firewall profile states | Not yet collected |
+| Default inbound/outbound actions | Not yet collected |
+| Enabled rule summary | Not yet collected |
+| Listening TCP sockets | Not yet collected |
+| Rule-to-socket correlation | Pending actual output |
+| External reachability | Not tested; outside current scope |
+
+### Analysis answers for the Windows alternative
+
+1. **Why inspect profiles and rules separately?** Profiles provide broad defaults for network categories, while individual rules add scoped exceptions and conditions.
+2. **Does an enabled inbound allow rule prove a service is exposed?** No. Its address, port, program, service, profile, interface, and remote-address filters matter, as do binding, routing, and upstream controls.
+3. **Does a listening socket prove remote reachability?** No. It may be bound to loopback or a specific address, and firewall or network controls may still block access.
+4. **What does a default inbound block action mean?** It describes the profile's default handling when no applicable allow rule changes the outcome; it is not a substitute for reviewing effective policy.
+5. **Why avoid changing rules during this exercise?** The goal is observation and documentation. Modifying firewall policy can interrupt connectivity or reduce protection and is unnecessary for the learning objective.
+
+**Evidence status:** Windows-native read-only procedure prepared. No firewall state, rule count, or listening port is claimed as observed until actual PowerShell output is supplied. This Windows alternative does not claim that nftables is installed or running on Windows.
