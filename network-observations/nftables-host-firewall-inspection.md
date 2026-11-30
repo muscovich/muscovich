@@ -283,3 +283,54 @@ Do not perform an external connectivity test unless the second device and networ
 5. **Why avoid changing rules during this exercise?** The goal is observation and documentation. Modifying firewall policy can interrupt connectivity or reduce protection and is unnecessary for the learning objective.
 
 **Evidence status:** Windows-native read-only procedure prepared. No firewall state, rule count, or listening port is claimed as observed until actual PowerShell output is supplied. This Windows alternative does not claim that nftables is installed or running on Windows.
+
+
+## 14. Windows 11 execution evidence - user-supplied output
+
+**Execution status:** Read-only PowerShell inspection performed by the user on 30 November 2026. The supplied output included firewall profiles and listening TCP sockets. No firewall rules listing was supplied.
+
+### Firewall profile observations
+
+| Profile | Enabled | Default inbound action | Default outbound action |
+|---|---|---|---|
+| Domain | True | NotConfigured | NotConfigured |
+| Private | True | NotConfigured | NotConfigured |
+| Public | True | NotConfigured | NotConfigured |
+
+The profile output also showed `NotifyOnListen = True` for all three profiles. Firewall logging for allowed and blocked traffic was shown as disabled in the supplied profile output.
+
+### Listening socket observations
+
+The `Get-NetTCPConnection -State Listen` output showed listeners on:
+- IPv4 wildcard address `0.0.0.0`
+- IPv6 wildcard address `::`
+- IPv4 loopback address `127.0.0.1`
+- A specific private interface address (redacted)
+
+Examples of ports in the supplied output included 135, 139, 445, 2179, 5040, 27036, and the dynamic RPC range entries shown in the output. The report does not map these ports to processes because the supplied command output did not include owning process IDs.
+
+### Interpretation
+
+All three Windows Defender Firewall profiles were reported as enabled. The default inbound and outbound actions were displayed as `NotConfigured`, not as explicit Allow or Block values. This means the supplied output does not establish the effective default action; policy may be inherited or determined by other policy configuration. It would be inaccurate to describe these values as an explicit default-deny policy based only on this output.
+
+The socket listing distinguishes wildcard listeners from loopback listeners. A listener on `127.0.0.1` is bound to the local loopback interface. A listener on `0.0.0.0` or `::` is bound to all local IPv4 or IPv6 addresses respectively, but that alone does not prove that another device or the internet can reach it. Firewall rules, profile policy, routing, service configuration, and upstream network controls all affect reachability.
+
+The supplied output did not include the enabled firewall rule inventory or the port/program/address filters attached to individual rules. Therefore, no conclusion is made about whether any particular listener is allowed inbound traffic. The process owning each listener was also not supplied.
+
+### Evidence-based conclusion
+
+The three Windows firewall profiles were enabled at the time of inspection. Their inbound and outbound default actions appeared as NotConfigured, so the effective policy requires further inspection. The host had a mixture of wildcard, loopback, and interface-specific TCP listeners. The evidence does not establish remote exposure or identify the processes behind those listeners.
+
+### Evidence still outstanding
+
+| Item | Status |
+|---|---|
+| Firewall profile state | Collected |
+| Default action fields | Collected; values NotConfigured |
+| Enabled firewall rule summary | Not supplied |
+| Rule port/program/address filters | Not supplied |
+| Listening TCP sockets | Collected |
+| Owning process IDs | Not supplied |
+| External reachability | Not tested |
+
+**Privacy note:** Local IP addresses, host identifiers, and MAC addresses have been omitted. The port list is limited to representative values from the supplied output.
