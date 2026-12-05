@@ -19,8 +19,12 @@ This project focuses on controlled experiments, packet-level inspection, and rep
 - [TLS handshake and certificate inspection](tls-handshake-certificate-inspection.md)
 - [Linux routing and ARP neighbor analysis](linux-routing-arp-neighbour-analysis.md)
 - [Linux host firewall inspection with nftables](nftables-host-firewall-inspection.md)
+- [Lab 05 - TCP and UDP transport comparison](labs/05-tcp-udp-transport-comparison.md)
+- [Lab 06 - Linux network namespace isolation](labs/06-linux-network-namespace-isolation.md)
+- [Lab 07 - IPv4 path MTU discovery and fragmentation](labs/07-ipv4-path-mtu-discovery.md)
 - [PCAP summary tool](tools/pcap-summary/README.md)
 - [PCAP summary parser validation notes](tools/pcap-summary/validation-notes.md)
+- [PMTU packet summary helper](tools/pmtu-summary.py)
 
 ## Working method
 
@@ -39,6 +43,7 @@ The lab documents are procedures until the experiment is actually run. Results, 
 - Perform live TLS handshake and certificate verification, recording actual negotiated parameters and packet observations.
 - Perform live Linux route and neighbor-cache inspection, recording redacted command output and any observed ARP packets.
 - Review nftables chains and rules using read-only commands, then correlate them with local listening sockets.
+- Run the IPv4 PMTU lab and record actual ICMP and fragment evidence from the isolated namespace path.
 - Extend the PCAP summary tool with protocol and endpoint statistics, with tests for supported and unsupported formats.
 
 ## Status
@@ -46,3 +51,5 @@ The lab documents are procedures until the experiment is actually run. Results, 
 Initial protocol notes, DNS investigation notes, DNS resolution and cache procedures, DNS-over-TCP framing, packet-capture basics, TCP connection lifecycle and retransmission exercises, local HTTP inspection with desk-based analysis, traceroute/ICMP with extended desk-based analysis, and TLS handshake/certificate inspection procedures, Linux routing/ARP and nftables firewall inspection procedures, and a small PCAP parsing utility with controlled synthetic-fixture validation notes.
 
 The TLS handshake/certificate and Linux routing/ARP exercises have been reviewed and completed at the desk-based analysis level, with answers and evidence limitations documented. They do not claim live experiments were performed: user-device command output, packet captures, negotiated TLS parameters, certificate details, hop addresses, and RTT measurements remain uncollected. The TCP lifecycle and retransmission procedures still require real packet captures before packet numbers, timestamps, sequence/acknowledgement values, or retransmission findings can be recorded. The HTTP loopback procedure requires a local run and capture before actual response headers, body lengths, and packet segmentation can be recorded. The traceroute procedure requires two local traces before actual hop and RTT comparisons can be reported. The parser validation uses synthetic fixtures and does not represent a live capture or validation on the user's computer.
+
+The IPv4 PMTU lab and TShark summary helper are newly prepared procedures/tooling. No live namespace topology or packet capture was completed in this update. The assistant's isolated execution environment denied the namespace mount operation; this does not establish anything about the user's own Linux environment.
