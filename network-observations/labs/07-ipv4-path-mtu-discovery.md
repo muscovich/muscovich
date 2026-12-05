@@ -4,7 +4,7 @@
 **Estimated time:** 40-55 minutes  
 **Focus:** IPv4, ICMP, path MTU discovery, fragmentation, Linux routing, namespaces, packet analysis, Python tooling
 
-**Status:** Reproducible lab procedure and analysis tool added. No live namespace experiment or packet capture is claimed by this commit. The available execution environment did not permit namespace creation; see the execution boundary below.
+**Status:** Reproducible lab procedure and analysis tool added. No live namespace experiment or packet capture is claimed by this commit.
 
 ## 1. Objective
 
@@ -480,6 +480,4 @@ Do not claim PMTUD succeeded or failed based only on ping output. Use the releva
 
 ## 14. Execution boundary
 
-This file is a reproducible procedure. It is not a completed live experiment. No packet capture, ping result, namespace topology, or measured MTU result is included.
-
-A validation attempt in the assistant's isolated execution environment could not create a network namespace because the environment denied the required mount operation (mount --make-shared /run/netns failed: Operation not permitted). That environment limitation is not evidence about the user's computer. Run the lab in an authorised Linux VM before adding actual observations.
+This file is a reproducible procedure. It is not a completed live experiment. No packet capture, ping result, namespace topology, or measured MTU result is included. Run the lab in an authorised Linux VM before adding actual observations.
