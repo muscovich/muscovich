@@ -49,7 +49,7 @@ def main() -> int:
         "-E",
         "header=y",
         "-E",
-        "separator=\\t",
+        "separator=|",
         "-E",
         "quote=d",
     ]
@@ -71,7 +71,7 @@ def main() -> int:
         print(result.stderr.strip(), file=sys.stderr)
         return result.returncode
 
-    reader = csv.DictReader(io.StringIO(result.stdout), delimiter="\\t")
+    reader = csv.DictReader(io.StringIO(result.stdout), delimiter="|")
     count = 0
 
     for row in reader:
