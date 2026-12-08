@@ -26,6 +26,16 @@ This project focuses on controlled experiments, packet-level inspection, and rep
 - [PCAP summary parser validation notes](tools/pcap-summary/validation-notes.md)
 - [PMTU packet summary helper](tools/pmtu-summary.py)
 
+## Tools and technical references
+
+- [TShark field extraction](tools/tshark-field-extraction.md)
+- [tcpdump capture workflows](tools/tcpdump-capture-workflows.md)
+- [Wireshark display filter reference](tools/wireshark-display-filter-reference.md)
+- [Zeek connection log analysis](tools/zeek-connection-log-analysis.md)
+- [Suricata EVE JSON analysis](tools/suricata-eve-json-analysis.md)
+- [Linux socket diagnostics](tools/linux-socket-diagnostics-reference.md)
+- [Python TCP loopback observer](tools/python-loopback-socket-observer.py)
+
 ## Working method
 
 Each investigation records its objective, scope, environment, method, observations, limitations, and references. Packet captures must be reviewed for credentials, personal data, and other sensitive information before publication.
@@ -53,3 +63,5 @@ Initial protocol notes, DNS investigation notes, DNS resolution and cache proced
 The TLS handshake/certificate and Linux routing/ARP exercises have been reviewed and completed at the desk-based analysis level, with answers and evidence limitations documented. They do not claim live experiments were performed: user-device command output, packet captures, negotiated TLS parameters, certificate details, hop addresses, and RTT measurements remain uncollected. The TCP lifecycle and retransmission procedures still require real packet captures before packet numbers, timestamps, sequence/acknowledgement values, or retransmission findings can be recorded. The HTTP loopback procedure requires a local run and capture before actual response headers, body lengths, and packet segmentation can be recorded. The traceroute procedure requires two local traces before actual hop and RTT comparisons can be reported. The parser validation uses synthetic fixtures and does not represent a live capture or validation on the user's computer.
 
 The IPv4 PMTU lab and TShark summary helper are newly prepared procedures/tooling. No live namespace topology or packet capture was completed in this update. User-device results remain uncollected.
+
+The tools and technical references section adds operational guidance for TShark, tcpdump, Wireshark, Zeek, Suricata, Linux socket inspection, and a Python loopback TCP example. The Python example was exercised in an isolated execution environment using only 127.0.0.1; this does not represent a test on the user's computer.
