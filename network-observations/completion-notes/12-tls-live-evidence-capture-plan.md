@@ -1,0 +1,46 @@
+# TLS Live Evidence Capture Plan
+
+**Evidence level:** Procedure and desk analysis only. No live TLS output or packet capture is included.
+
+## Purpose
+
+Extend the existing TLS handshake and certificate inspection procedure into a controlled evidence-collection plan. The goal is to correlate a normal client connection with the TLS handshake, certificate chain, negotiated protocol, and Linux trust verification.
+
+## Safe scope
+
+Use a host or disposable VM you own or are authorized to test. Use a normal HTTPS connection to a permitted service. Do not intercept other users' traffic, bypass certificate validation, or publish certificates containing private internal names.
+
+## Procedure
+
+1. Record the client and tool versions:
+   `python3 --version`, `openssl version`, `wireshark --version`.
+2. Start a capture on the authorised interface:
+   `sudo tcpdump -i <interface> -nn -s 0 -w tls-evidence.pcap 'tcp port 443'`.
+3. Run a normal client connection:
+   `python3 -c "import ssl,socket; h='example.com'; c=ssl.create_default_context(); s=socket.create_connection((h,443),10); t=c.wrap_socket(s,server_hostname=h); print(t.version(),t.cipher(),t.getpeercert()); t.close()"`
+4. Stop the capture and inspect with Wireshark filters:
+   - `tcp.port == 443`
+   - `tls.handshake`
+   - `tls.handshake.type == 1`
+   - `tls.handshake.type == 2`
+   - `tls.handshake.type == 11`
+5. Compare the client-reported protocol and cipher with the visible handshake fields.
+6. Record whether certificate verification succeeded. Do not assume a valid TLS handshake proves the application is trustworthy.
+
+## Observations to collect
+
+- TLS version
+- Negotiated cipher
+- SNI name, redacted if private
+- Certificate subject and issuer, redacted if needed
+- Verification result
+- ALPN result, if visible
+- Handshake packet sequence
+- Capture limitations, including TLS 1.3 encryption of later handshake details
+
+## References
+
+- RFC 8446 - TLS 1.3: https://www.rfc-editor.org/rfc/rfc8446
+- Python ssl module: https://docs.python.org/3/library/ssl.html
+- OpenSSL s_client: https://docs.openssl.org/3.0/man1/openssl-s_client/
+- Wireshark TLS display filter reference: https://www.wireshark.org/docs/dfref/t/tls.html
