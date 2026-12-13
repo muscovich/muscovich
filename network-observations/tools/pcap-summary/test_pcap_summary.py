@@ -1,5 +1,8 @@
-"""Unit tests for pcap_summary.py using synthetic packet records."""
+"""Regression tests for the educational classic-PCAP summary parser.
 
+All fixtures are synthetic byte sequences. No network capture is performed.
+Run from this directory with: python -m unittest -v
+"""
 import struct
 import tempfile
 import unittest
@@ -8,64 +11,86 @@ from pathlib import Path
 from pcap_summary import PcapError, parse_capture
 
 
-def make_ipv4_packet(protocol: int) -> bytes:
-    ethernet = b"\x00" * 12 + struct.pack("!H", 0x0800)
-    ipv4 = struct.pack(
-        "!BBHHHBBH4s4s",
-        0x45, 0, 20, 1, 0, 64, protocol, 0,
-        b"\xc0\x00\x02\x01", b"\xc0\x00\x02\x02",
+def ethernet_ipv4(protocol=6, ihl_words=5, payload=b""):
+    ip_header = bytearray(ihl_words * 4)
+    ip_header[0] = (4 << 4) | ihl_words
+    ip_header[9] = protocol
+    return b"\x00" * 12 + struct.pack("!H", 0x0800) + bytes(ip_header) + payload
+
+
+def pcap_bytes(packets, endian="<", magic=b"\xd4\xc3\xb2\xa1",
+               linktype=1, snaplen=65535):
+    header = magic + struct.pack(
+        endian + "HHIIII", 2, 4, 0, 0, snaplen, linktype
     )
-    return ethernet + ipv4
-
-
-def write_pcap(path: Path, packets: list[bytes]) -> None:
-    with path.open("wb") as capture:
-        capture.write(b"\xd4\xc3\xb2\xa1")
-        capture.write(struct.pack("<HHIIII", 2, 4, 0, 0, 65535, 1))
-        for packet in packets:
-            capture.write(struct.pack("<IIII", 0, 0, len(packet), len(packet)))
-            capture.write(packet)
+    records = b""
+    for packet in packets:
+        records += struct.pack(
+            endian + "IIII", 1, 0, len(packet), len(packet)
+        ) + packet
+    return header + records
 
 
 class PcapSummaryTests(unittest.TestCase):
-    def test_counts_supported_ipv4_protocols(self) -> None:
+    def parse_bytes(self, data):
         with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "test.pcap"
-            packets = [
-                make_ipv4_packet(6),
-                make_ipv4_packet(17),
-                make_ipv4_packet(1),
-                make_ipv4_packet(99),
-            ]
-            write_pcap(path, packets)
+            path = Path(directory) / "fixture.pcap"
+            path.write_bytes(data)
+            return parse_capture(path)
 
-            total, counts = parse_capture(path)
+    def test_protocol_classification(self):
+        packets = [
+            ethernet_ipv4(6),
+            ethernet_ipv4(17),
+            ethernet_ipv4(1),
+            b"\x00" * 12 + struct.pack("!H", 0x86DD) + b"\x00" * 40,
+        ]
+        total, counts = self.parse_bytes(pcap_bytes(packets))
+        self.assertEqual(total, 4)
+        self.assertEqual(
+            counts,
+            {"TCP": 1, "UDP": 1, "ICMP": 1, "NON_IPV4_ETHERNET": 1},
+        )
 
-            self.assertEqual(total, 4)
-            self.assertEqual(counts["TCP"], 1)
-            self.assertEqual(counts["UDP"], 1)
-            self.assertEqual(counts["ICMP"], 1)
-            self.assertEqual(counts["IP_PROTOCOL_99"], 1)
+    def test_big_endian_capture(self):
+        data = pcap_bytes(
+            [ethernet_ipv4(6)], ">", b"\xa1\xb2\xc3\xd4"
+        )
+        total, counts = self.parse_bytes(data)
+        self.assertEqual((total, counts["TCP"]), (1, 1))
 
-    def test_rejects_unknown_file_format(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "bad.pcap"
-            path.write_bytes(b"not a pcap file")
+    def test_nanosecond_magic(self):
+        data = pcap_bytes(
+            [ethernet_ipv4(17)], "<", b"\x4d\x3c\xb2\xa1"
+        )
+        total, counts = self.parse_bytes(data)
+        self.assertEqual((total, counts["UDP"]), (1, 1))
 
-            with self.assertRaises(PcapError):
-                parse_capture(path)
+    def test_ipv4_options_are_skipped_correctly(self):
+        data = pcap_bytes([
+            ethernet_ipv4(6, ihl_words=6, payload=b"\x00" * 4)
+        ])
+        total, counts = self.parse_bytes(data)
+        self.assertEqual((total, counts["TCP"]), (1, 1))
 
-    def test_rejects_truncated_packet_record(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "truncated.pcap"
-            with path.open("wb") as capture:
-                capture.write(b"\xd4\xc3\xb2\xa1")
-                capture.write(struct.pack("<HHIIII", 2, 4, 0, 0, 65535, 1))
-                capture.write(b"\x00\x00")
+    def test_truncated_ethernet_is_counted(self):
+        total, counts = self.parse_bytes(pcap_bytes([b"\x00" * 8]))
+        self.assertEqual((total, counts["TRUNCATED_ETHERNET"]), (1, 1))
 
-            with self.assertRaises(PcapError):
-                parse_capture(path)
+    def test_unsupported_linktype_is_rejected(self):
+        with self.assertRaisesRegex(PcapError, "Unsupported link type"):
+            self.parse_bytes(pcap_bytes([], linktype=101))
+
+    def test_truncated_record_data_is_rejected(self):
+        data = pcap_bytes([ethernet_ipv4()])
+        with self.assertRaisesRegex(PcapError, "Truncated packet data"):
+            self.parse_bytes(data[:-3])
+
+    def test_invalid_magic_is_rejected(self):
+        data = b"not-a-pcap".ljust(24, b"\x00")
+        with self.assertRaisesRegex(PcapError, "Unknown PCAP magic"):
+            self.parse_bytes(data)
 
 
 if __name__ == "__main__":
-    unittest.main()
+    unittest.main(verbosity=2)
