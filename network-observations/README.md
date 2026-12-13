@@ -22,8 +22,10 @@ This project focuses on controlled experiments, packet-level inspection, and rep
 - [Lab 05 - TCP and UDP transport comparison](labs/05-tcp-udp-transport-comparison.md)
 - [Lab 06 - Linux network namespace isolation](labs/06-linux-network-namespace-isolation.md)
 - [Lab 07 - IPv4 path MTU discovery and fragmentation](labs/07-ipv4-path-mtu-discovery.md)
+- [Lab 07 - IPv4 PMTU desk analysis](labs/07-ipv4-path-mtu-discovery-analysis.md)
 - [PCAP summary tool](tools/pcap-summary/README.md)
 - [PCAP summary parser validation notes](tools/pcap-summary/validation-notes.md)
+- [PCAP summary parser regression tests](tools/pcap-summary/test_pcap_summary.py)
 - [PMTU packet summary helper](tools/pmtu-summary.py)
 
 ## Tools and technical references
@@ -54,7 +56,8 @@ The lab documents are procedures until the experiment is actually run. Results, 
 - Perform live Linux route and neighbor-cache inspection, recording redacted command output and any observed ARP packets.
 - Review nftables chains and rules using read-only commands, then correlate them with local listening sockets.
 - Run the IPv4 PMTU lab and record actual ICMP and fragment evidence from the isolated namespace path.
-- Extend the PCAP summary tool with protocol and endpoint statistics, with tests for supported and unsupported formats.
+- Extend the PCAP summary tool with protocol and endpoint statistics.
+- Compare parser output with a known-good packet-analysis tool using controlled fixtures.
 
 ## Status
 
@@ -62,6 +65,8 @@ Initial protocol notes, DNS investigation notes, DNS resolution and cache proced
 
 The TLS handshake/certificate and Linux routing/ARP exercises have been reviewed and completed at the desk-based analysis level, with answers and evidence limitations documented. They do not claim live experiments were performed: user-device command output, packet captures, negotiated TLS parameters, certificate details, hop addresses, and RTT measurements remain uncollected. The TCP lifecycle and retransmission procedures still require real packet captures before packet numbers, timestamps, sequence/acknowledgement values, or retransmission findings can be recorded. The HTTP loopback procedure requires a local run and capture before actual response headers, body lengths, and packet segmentation can be recorded. The traceroute procedure requires two local traces before actual hop and RTT comparisons can be reported. The parser validation uses synthetic fixtures and does not represent a live capture or validation on the user's computer.
 
-The IPv4 PMTU lab and TShark summary helper are newly prepared procedures/tooling. No live namespace topology or packet capture was completed in this update. User-device results remain uncollected.
+The IPv4 PMTU procedure now has a separate standards-based desk analysis with answers and a claim-to-evidence matrix. The isolated namespace experiment, ping results, ICMP fields, and fragment observations remain uncollected.
+
+The PCAP summary parser now has eight automated regression tests covering protocol classification, byte order, timestamp magic variants, IPv4 options, truncated Ethernet, unsupported link types, truncated records, and invalid magic. These tests use synthetic fixtures in an isolated analysis environment. They do not represent a live capture or execution on the user's computer. Protocol/endpoint statistics and comparison with Wireshark or TShark remain planned work.
 
 The tools and technical references section adds operational guidance for TShark, tcpdump, Wireshark, Zeek, Suricata, Linux socket inspection, and a Python loopback TCP example. The Python example was exercised in an isolated execution environment using only 127.0.0.1; this does not represent a test on the user's computer.
