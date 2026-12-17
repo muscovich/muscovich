@@ -19,6 +19,7 @@ This project focuses on controlled experiments, packet-level inspection, and rep
 - [TLS handshake and certificate inspection](tls-handshake-certificate-inspection.md)
 - [Linux routing and ARP neighbor analysis](linux-routing-arp-neighbour-analysis.md)
 - [Linux host firewall inspection with nftables](nftables-host-firewall-inspection.md)
+- [Linux socket and firewall correlation lab](labs/linux-socket-firewall-correlation.md)
 - [Lab 05 - TCP and UDP transport comparison](labs/05-tcp-udp-transport-comparison.md)
 - [Lab 06 - Linux network namespace isolation](labs/06-linux-network-namespace-isolation.md)
 - [Lab 07 - IPv4 path MTU discovery and fragmentation](labs/07-ipv4-path-mtu-discovery.md)
@@ -36,6 +37,7 @@ This project focuses on controlled experiments, packet-level inspection, and rep
 - [Zeek connection log analysis](tools/zeek-connection-log-analysis.md)
 - [Suricata EVE JSON analysis](tools/suricata-eve-json-analysis.md)
 - [Linux socket diagnostics](tools/linux-socket-diagnostics-reference.md)
+- [Privacy-conscious socket inventory helper](tools/socket-inventory.py)
 - [Python TCP loopback observer](tools/python-loopback-socket-observer.py)
 
 ## Working method
