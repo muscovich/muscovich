@@ -38,6 +38,8 @@ This project focuses on controlled experiments, packet-level inspection, and rep
 - [Wireshark display filter reference](tools/wireshark-display-filter-reference.md)
 - [Zeek connection log analysis](tools/zeek-connection-log-analysis.md)
 - [Suricata EVE JSON analysis](tools/suricata-eve-json-analysis.md)
+- [Zeek and Suricata JSON summary helper](tools/telemetry-json-summary.md)
+- [Synthetic telemetry summary validation](tools/telemetry-summary-validation.md)
 - [Linux socket diagnostics](tools/linux-socket-diagnostics-reference.md)
 - [Privacy-conscious socket inventory helper](tools/socket-inventory.py)
 - [Python TCP loopback observer](tools/python-loopback-socket-observer.py)
@@ -61,6 +63,7 @@ The lab documents are procedures until the experiment is actually run. Results, 
 - Review nftables chains and rules using read-only commands, then correlate them with local listening sockets.
 - Run the IPv4 PMTU lab and record actual ICMP and fragment evidence from the isolated namespace path.
 - Compare the extended PCAP summary output with Wireshark or TShark on the same authorised synthetic capture.
+- Run the Zeek and Suricata JSON summary helper against the same authorised offline capture and compare aggregate outputs with TShark.
 
 ## Status
 
@@ -75,3 +78,5 @@ The PCAP summary parser now has eight automated regression tests covering protoc
 The tools and technical references section adds operational guidance for TShark, tcpdump, Wireshark, Zeek, Suricata, Linux socket inspection, and a Python loopback TCP example. The Python example was exercised in an isolated execution environment using only 127.0.0.1; this does not represent a test on the user's computer.
 
 The PCAP detail-summary extension adds IP-version totals, pseudonymized IPv4 endpoint and directional-pair counts, and TCP SYN/FIN/RST counts. Its five new regression tests and the eight existing parser tests passed against synthetic fixtures in an isolated Linux analysis environment. No live capture or user-device test is claimed.
+
+The new Zeek/Suricata telemetry summary helper reads JSONL locally and reports aggregate protocol, connection-state, service, event-type, and alert severity/category counts without emitting connection identifiers or packet content. Five tests passed and the CLI was exercised with hand-authored synthetic JSONL fixtures in an isolated Linux container. This is not a sensor run or evidence from a live network. Individual record correlation and TShark comparison remain unperformed.
