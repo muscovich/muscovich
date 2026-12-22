@@ -27,6 +27,8 @@ This project focuses on controlled experiments, packet-level inspection, and rep
 - [PCAP summary tool](tools/pcap-summary/README.md)
 - [PCAP summary parser validation notes](tools/pcap-summary/validation-notes.md)
 - [PCAP summary parser regression tests](tools/pcap-summary/test_pcap_summary.py)
+- [PCAP detail summary extension validation](tools/pcap-summary/details-validation-notes.md)
+- [PCAP detail summary regression tests](tools/pcap-summary/test_pcap_summary_details.py)
 - [PMTU packet summary helper](tools/pmtu-summary.py)
 
 ## Tools and technical references
@@ -58,8 +60,7 @@ The lab documents are procedures until the experiment is actually run. Results, 
 - Perform live Linux route and neighbor-cache inspection, recording redacted command output and any observed ARP packets.
 - Review nftables chains and rules using read-only commands, then correlate them with local listening sockets.
 - Run the IPv4 PMTU lab and record actual ICMP and fragment evidence from the isolated namespace path.
-- Extend the PCAP summary tool with protocol and endpoint statistics.
-- Compare parser output with a known-good packet-analysis tool using controlled fixtures.
+- Compare the extended PCAP summary output with Wireshark or TShark on the same authorised synthetic capture.
 
 ## Status
 
@@ -72,3 +73,5 @@ The IPv4 PMTU procedure now has a separate standards-based desk analysis with an
 The PCAP summary parser now has eight automated regression tests covering protocol classification, byte order, timestamp magic variants, IPv4 options, truncated Ethernet, unsupported link types, truncated records, and invalid magic. These tests use synthetic fixtures in an isolated analysis environment. They do not represent a live capture or execution on the user's computer. Protocol/endpoint statistics and comparison with Wireshark or TShark remain planned work.
 
 The tools and technical references section adds operational guidance for TShark, tcpdump, Wireshark, Zeek, Suricata, Linux socket inspection, and a Python loopback TCP example. The Python example was exercised in an isolated execution environment using only 127.0.0.1; this does not represent a test on the user's computer.
+
+The PCAP detail-summary extension adds IP-version totals, pseudonymized IPv4 endpoint and directional-pair counts, and TCP SYN/FIN/RST counts. Its five new regression tests and the eight existing parser tests passed against synthetic fixtures in an isolated Linux analysis environment. No live capture or user-device test is claimed.
