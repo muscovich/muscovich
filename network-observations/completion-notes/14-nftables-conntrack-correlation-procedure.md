@@ -30,6 +30,12 @@ Use a Linux host or disposable VM you own. Do not add, delete, flush, or reorder
    - `tcp.analysis.retransmission`
 7. Compare timing between the handshake, socket state, conntrack entry, and any existing nftables counters.
 
+## Desk-based state review
+
+A separate protocol review is now available at [Linux Conntrack State and Evidence Correlation Review](18-linux-conntrack-state-review.md). It distinguishes Netfilter's `new`, `established`, `related`, `invalid`, and `untracked` classifications from TCP's own state machine, and documents the limits of conntrack entries and host counters.
+
+The review is standards/tooling research only. No local commands or live traffic were collected. In particular, do not treat `ct state established` as equivalent to a TCP socket being in `ESTABLISHED`, or treat a conntrack entry as proof that an application accepted a request.
+
 ## Interpretation limits
 
 A packet capture proves visibility at the capture point. A socket listing proves local endpoint state. A conntrack entry proves kernel tracking only if the platform exposes it. None alone proves that an application accepted or processed the request.
@@ -37,6 +43,8 @@ A packet capture proves visibility at the capture point. A socket listing proves
 ## References
 
 - nftables connection tracking: https://wiki.nftables.org/wiki-nftables/index.php/Connection_Tracking_System
+- nftables stateful metadata: https://wiki.nftables.org/wiki-nftables/index.php/Matching_connection_tracking_stateful_metainformation
+- Linux conntrack sysctls: https://docs.kernel.org/networking/nf_conntrack-sysctl.html
 - nft man page: https://manpages.debian.org/bookworm/nftables/nft.8.en.html
 - Linux ss: https://man7.org/linux/man-pages/man8/ss.8.html
 - Wireshark TCP reference: https://www.wireshark.org/docs/dfref/t/tcp.html
