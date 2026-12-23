@@ -28,14 +28,18 @@ class TelemetrySummaryTests(unittest.TestCase):
     def test_suricata_counts_event_types_and_alert_metadata(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = self.write(tmp, "eve.json", [
-                {"event_type": "flow"},
-                {"event_type": "alert", "alert": {"severity": 2, "category": "policy"}},
+                {"event_type": "flow", "src_ip": "192.0.2.2"},
+                {"event_type": "alert", "src_ip": "192.0.2.3",
+                 "alert": {"severity": 2, "category": "policy", "signature": "synthetic fixture"}},
                 {"event_type": "alert", "alert": {}},
             ])
             result = summarise_suricata(path)
         self.assertEqual(result["event_types"], {"alert": 2, "flow": 1})
         self.assertEqual(result["alerts"], 2)
         self.assertEqual(result["alert_severities"], {"2": 1, "unknown": 1})
+        self.assertEqual(result["alert_categories"], {"policy": 1, "unknown": 1})
+        self.assertNotIn("192.0.2.", str(result))
+        self.assertNotIn("synthetic fixture", str(result))
 
     def test_empty_file(self):
         with tempfile.TemporaryDirectory() as tmp:
