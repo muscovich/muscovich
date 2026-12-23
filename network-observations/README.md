@@ -30,6 +30,7 @@ This project focuses on controlled experiments, packet-level inspection, and rep
 - [PCAP detail summary extension validation](tools/pcap-summary/details-validation-notes.md)
 - [PCAP detail summary regression tests](tools/pcap-summary/test_pcap_summary_details.py)
 - [PMTU packet summary helper](tools/pmtu-summary.py)
+- [Linux conntrack state and evidence review](completion-notes/18-linux-conntrack-state-review.md)
 
 ## Tools and technical references
 
@@ -80,3 +81,5 @@ The tools and technical references section adds operational guidance for TShark,
 The PCAP detail-summary extension adds IP-version totals, pseudonymized IPv4 endpoint and directional-pair counts, and TCP SYN/FIN/RST counts. Its five new regression tests and the eight existing parser tests passed against synthetic fixtures in an isolated Linux analysis environment. No live capture or user-device test is claimed.
 
 The new Zeek/Suricata telemetry summary helper reads JSONL locally and reports aggregate protocol, connection-state, service, event-type, and alert severity/category counts without emitting connection identifiers or packet content. Five tests passed and the CLI was exercised with hand-authored synthetic JSONL fixtures in an isolated Linux container. This is not a sensor run or evidence from a live network. Individual record correlation and TShark comparison remain unperformed.
+
+The Linux conntrack state review documents Netfilter's state classifications, distinguishes conntrack metadata from TCP socket states, and adds a read-only evidence worksheet. It is desk-based research only; no local firewall, socket, conntrack, or packet evidence was collected.
