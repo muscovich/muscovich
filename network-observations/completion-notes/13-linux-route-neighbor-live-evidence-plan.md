@@ -1,6 +1,6 @@
 # Linux Route and Neighbor Live Evidence Plan
 
-**Evidence level:** Procedure and desk analysis only. No live route, neighbor, or ARP result is included.
+**Evidence level:** Procedure, desk analysis, and synthetic helper validation only. No live route, neighbor, or ARP result is included.
 
 ## Purpose
 
@@ -28,6 +28,21 @@ Use only a Linux host or lab VM you own or are authorized to administer. Use ord
 6. Compare packet source/destination fields with the route decision and neighbor entry.
 7. Record whether the neighbor entry was already present before capture. A missing ARP request does not prove that ARP was unused.
 
+## Privacy-conscious JSON summary
+
+The repository now includes `tools/neigh_summary.py`, a local-only summariser for saved `ip -j neigh` output:
+
+```bash
+ip -j neigh > neighbors.json
+python tools/neigh_summary.py neighbors.json
+```
+
+The script does not execute `ip` or query the host. It reads only the supplied JSON file and reports aggregate address-family, neighbor-state, and router-flag counts. It deliberately omits destination addresses, link-layer addresses, interface names, and raw entries. Treat the original JSON as sensitive and keep it local.
+
+Seven automated tests and a CLI run against hand-authored synthetic JSON passed in an isolated Linux container with Python 3.13.5. The tests include privacy assertions; the CLI fixture uses documentation-range addresses. No live neighbor cache or packet capture was accessed. See `tools/neigh-summary-validation.md`.
+
+The aggregate output is not a packet history or proof of reachability. Compare it with a timestamped route lookup and authorised ARP/ICMPv6 capture before drawing conclusions. The next evidence step remains an actual read-only snapshot from an authorised host, with identifiers redacted before publication.
+
 ## Defensive interpretation
 
 Unexpected gateway changes, unsolicited ARP replies, or inconsistent route selection should be treated as investigation leads, not conclusions. Validate against approved topology and device inventory.
@@ -38,4 +53,5 @@ Unexpected gateway changes, unsolicited ARP replies, or inconsistent route selec
 - Linux ip-neighbour: https://man7.org/linux/man-pages/man8/ip-neighbour.8.html
 - RFC 826 - ARP: https://www.rfc-editor.org/rfc/rfc826
 - RFC 792 - ICMP: https://www.rfc-editor.org/rfc/rfc792
+- RFC 4861 - IPv6 Neighbor Discovery: https://www.rfc-editor.org/rfc/rfc4861
 - Wireshark ARP filter reference: https://www.wireshark.org/docs/dfref/a/arp.html
