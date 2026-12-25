@@ -43,6 +43,8 @@ This project focuses on controlled experiments, packet-level inspection, and rep
 - [Synthetic telemetry summary validation](tools/telemetry-summary-validation.md)
 - [Read-only conntrack sysctl summary helper](tools/conntrack-sysctl-summary.md)
 - [Synthetic conntrack sysctl validation](tools/conntrack-sysctl-summary-validation.md)
+- [Privacy-conscious neighbor cache summary helper](tools/neigh-summary.md)
+- [Synthetic neighbor cache summary validation](tools/neigh-summary-validation.md)
 - [Linux socket diagnostics](tools/linux-socket-diagnostics-reference.md)
 - [Privacy-conscious socket inventory helper](tools/socket-inventory.py)
 - [Python TCP loopback observer](tools/python-loopback-socket-observer.py)
@@ -68,6 +70,7 @@ The lab documents are procedures until the experiment is actually run. Results, 
 - Compare the extended PCAP summary output with Wireshark or TShark on the same authorised synthetic capture.
 - Run the Zeek and Suricata JSON summary helper against the same authorised offline capture and compare aggregate outputs with TShark.
 - Run the conntrack sysctl summary helper on an authorised Linux host and record a redacted snapshot with kernel/namespace context.
+- Run the neighbor-cache summary helper against an authorised Linux `ip -j neigh` snapshot and compare the redacted aggregate with route and ICMPv6/ARP observations.
 
 ## Status
 
@@ -87,4 +90,6 @@ The new Zeek/Suricata telemetry summary helper reads JSONL locally and reports a
 
 The Linux conntrack state review documents Netfilter's state classifications, distinguishes conntrack metadata from TCP socket states, and adds a read-only evidence worksheet. It is desk-based research only; no local firewall, socket, conntrack, or packet evidence was collected.
 
-The new conntrack sysctl summary helper reads only five allowlisted kernel sysctl files, reports count/max capacity ratio when valid, and omits flow identifiers and endpoint data. Five tests passed against temporary synthetic files in an isolated Linux container. No real host sysctl snapshot or conntrack table was read; host-specific inspection remains planned.
+The conntrack sysctl summary helper reads only five allowlisted kernel sysctl files, reports count/max capacity ratio when valid, and omits flow identifiers and endpoint data. Five tests passed against temporary synthetic files in an isolated Linux container. No real host sysctl snapshot or conntrack table was read; host-specific inspection remains planned.
+
+The neighbor-cache summary helper processes saved `ip -j neigh` JSON and reports only aggregate address-family, state, and router-flag counts. Seven tests and a CLI exercise passed against synthetic fixtures in an isolated Linux container. No real neighbor table, route, ARP/NDP packet, or user device was inspected.
