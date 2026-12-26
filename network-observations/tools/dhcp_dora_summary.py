@@ -1,56 +1,69 @@
 #!/usr/bin/env python3
-"""Aggregate `ip -j neigh` JSON without exposing addresses or link-layer IDs."""
+"""Summarise DHCPv4 DORA exchanges from JSON event records."""
 from __future__ import annotations
 import argparse
-import ipaddress
 import json
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 
-
-def _state(value: object) -> str:
-    if isinstance(value, str) and value.strip():
-        return value.strip().upper()
-    if isinstance(value, list):
-        labels = [item.strip().upper() for item in value if isinstance(item, str) and item.strip()]
-        if len(labels) == 1:
-            return labels[0]
-        if len(labels) > 1:
-            return "multiple"
-    return "unknown"
+NAMES = {1: "DISCOVER", 2: "OFFER", 3: "REQUEST", 5: "ACK", 6: "NAK"}
+ORDER = ("DISCOVER", "OFFER", "REQUEST", "ACK")
 
 
-def summarize(entries: object) -> dict:
-    if not isinstance(entries, list):
-        raise ValueError("input must be a JSON array, as emitted by `ip -j neigh`")
-    states: Counter[str] = Counter()
-    families: Counter[str] = Counter()
-    router_flags: Counter[str] = Counter()
-    for index, entry in enumerate(entries):
-        if not isinstance(entry, dict):
-            raise ValueError(f"entry {index}: expected a JSON object")
-        states[_state(entry.get("state"))] += 1
-        destination = entry.get("dst")
+def summarize(records: object) -> dict:
+    if not isinstance(records, list):
+        raise ValueError("input must be a JSON array of DHCP event objects")
+    groups = defaultdict(list)
+    counts = Counter()
+    for index, row in enumerate(records):
+        if not isinstance(row, dict):
+            raise ValueError(f"record {index}: expected an object")
         try:
-            address = ipaddress.ip_address(destination)
-            families["IPv4" if address.version == 4 else "IPv6"] += 1
-        except (ValueError, TypeError):
-            families["unknown"] += 1
-        router = entry.get("router")
-        router_flags["true" if router is True else "false" if router is False else "unknown"] += 1
+            xid = str(row["xid"]).strip().lower()
+            client = str(row["client_hw_addr"]).strip().lower()
+            frame = int(row["frame_number"])
+            message_type = int(row["message_type"])
+        except (KeyError, TypeError, ValueError):
+            raise ValueError(f"record {index}: xid, client_hw_addr, frame_number and numeric message_type are required")
+        if not xid or not client or frame < 0 or message_type not in NAMES:
+            raise ValueError(f"record {index}: invalid transaction key, frame number, or unsupported message type")
+        name = NAMES[message_type]
+        counts[name] += 1
+        # Identifiers are only in-memory grouping keys and never appear in output.
+        groups[(xid, client)].append((frame, name))
+
+    outcomes = Counter()
+    for events in groups.values():
+        names = [name for _, name in sorted(events)]
+        position = -1
+        complete = True
+        for stage in ORDER:
+            try:
+                position = names.index(stage, position + 1)
+            except ValueError:
+                complete = False
+                break
+        if complete:
+            outcomes["complete_dora"] += 1
+        elif "NAK" in names and "REQUEST" in names:
+            outcomes["request_nak"] += 1
+        elif "DISCOVER" in names:
+            outcomes["incomplete_discovery"] += 1
+        else:
+            outcomes["other_or_renewal"] += 1
+
     return {
-        "entries": len(entries),
-        "address_families": dict(sorted(families.items())),
-        "neighbor_states": dict(sorted(states.items())),
-        "router_flag": dict(sorted(router_flags.items())),
-        "privacy": "Addresses, link-layer identifiers, interface names, and raw entries are omitted.",
-        "interpretation": "A neighbor-cache snapshot is time-dependent and is not a packet history or proof of reachability.",
+        "transactions": len(groups),
+        "outcomes": dict(sorted(outcomes.items())),
+        "message_counts": dict(sorted(counts.items())),
+        "privacy": "Transaction IDs and client hardware addresses are used only for grouping and are not emitted.",
+        "interpretation": "Aggregate sequence classification only; not proof of lease success or server health.",
     }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("json_file", type=Path, help="file containing `ip -j neigh` JSON output")
+    parser.add_argument("json_file", type=Path, help="JSON array of normalised DHCP event objects")
     args = parser.parse_args()
     try:
         data = json.loads(args.json_file.read_text(encoding="utf-8"))
