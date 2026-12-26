@@ -31,6 +31,7 @@ This project focuses on controlled experiments, packet-level inspection, and rep
 - [PCAP detail summary regression tests](tools/pcap-summary/test_pcap_summary_details.py)
 - [PMTU packet summary helper](tools/pmtu-summary.py)
 - [Linux conntrack state and evidence review](completion-notes/18-linux-conntrack-state-review.md)
+- [DHCP DORA protocol review](completion-notes/09-dhcp-dora-protocol-review.md)
 
 ## Tools and technical references
 
@@ -45,6 +46,8 @@ This project focuses on controlled experiments, packet-level inspection, and rep
 - [Synthetic conntrack sysctl validation](tools/conntrack-sysctl-summary-validation.md)
 - [Privacy-conscious neighbor cache summary helper](tools/neigh-summary.md)
 - [Synthetic neighbor cache summary validation](tools/neigh-summary-validation.md)
+- [DHCPv4 DORA sequence summary helper](tools/dhcp-dora-summary.md)
+- [Synthetic DHCP DORA helper validation](tools/dhcp-dora-summary-validation.md)
 - [Linux socket diagnostics](tools/linux-socket-diagnostics-reference.md)
 - [Privacy-conscious socket inventory helper](tools/socket-inventory.py)
 - [Python TCP loopback observer](tools/python-loopback-socket-observer.py)
@@ -71,10 +74,11 @@ The lab documents are procedures until the experiment is actually run. Results, 
 - Run the Zeek and Suricata JSON summary helper against the same authorised offline capture and compare aggregate outputs with TShark.
 - Run the conntrack sysctl summary helper on an authorised Linux host and record a redacted snapshot with kernel/namespace context.
 - Run the neighbor-cache summary helper against an authorised Linux `ip -j neigh` snapshot and compare the redacted aggregate with route and ICMPv6/ARP observations.
+- Run the DHCP DORA helper against an authorised offline capture and compare its sequence classifications with packet-level review; distinguish initial DORA from renewal/rebinding traffic.
 
 ## Status
 
-Initial protocol notes, DNS investigation notes, DNS resolution and cache procedures, DNS-over-TCP framing, packet-capture basics, TCP connection lifecycle and retransmission exercises, local HTTP inspection with desk-based analysis, traceroute/ICMP with extended desk-based analysis, and TLS handshake/certificate inspection procedures, Linux routing/ARP and nftables firewall inspection procedures, and a small PCAP parsing utility with controlled synthetic-fixture validation notes.
+Initial protocol notes, DNS investigation notes, DNS resolution and cache procedures, DNS-over-TCP framing, packet-capture basics, TCP connection lifecycle and retransmission exercises, local HTTP inspection with desk-based analysis, traceroute/ICMP with extended desk-based analysis, and TLS handshake/certificate inspection procedures, Linux routing/ARP and nftables firewall inspection procedures, and small PCAP parsing utilities with controlled synthetic-fixture validation notes.
 
 The TLS handshake/certificate and Linux routing/ARP exercises have been reviewed and completed at the desk-based analysis level, with answers and evidence limitations documented. They do not claim live experiments were performed: user-device command output, packet captures, negotiated TLS parameters, certificate details, hop addresses, and RTT measurements remain uncollected. The TCP lifecycle and retransmission procedures still require real packet captures before packet numbers, timestamps, sequence/acknowledgement values, or retransmission findings can be recorded. The HTTP loopback procedure requires a local run and capture before actual response headers, body lengths, and packet segmentation can be recorded. The traceroute procedure requires two local traces before actual hop and RTT comparisons can be reported. The parser validation uses synthetic fixtures and does not represent a live capture or validation on the user's computer.
 
@@ -93,3 +97,5 @@ The Linux conntrack state review documents Netfilter's state classifications, di
 The conntrack sysctl summary helper reads only five allowlisted kernel sysctl files, reports count/max capacity ratio when valid, and omits flow identifiers and endpoint data. Five tests passed against temporary synthetic files in an isolated Linux container. No real host sysctl snapshot or conntrack table was read; host-specific inspection remains planned.
 
 The neighbor-cache summary helper processes saved `ip -j neigh` JSON and reports only aggregate address-family, state, and router-flag counts. Seven tests and a CLI exercise passed against synthetic fixtures in an isolated Linux container. No real neighbor table, route, ARP/NDP packet, or user device was inspected.
+
+The DHCPv4 DORA helper groups normalised event records in memory by transaction ID and client hardware address, then reports aggregate message counts and ordered DISCOVER/OFFER/REQUEST/ACK classifications without emitting those identifiers. Seven tests and a CLI exercise passed against hand-authored synthetic JSON in an isolated container. It is a sequence heuristic, not a complete DHCP state machine. No PCAP, DHCP client/server, lease, or live network evidence was accessed; offline capture analysis remains planned.
