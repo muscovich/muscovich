@@ -35,7 +35,7 @@ Run it with:
 
 ```bash
 python tools/dhcp_dora_summary.py events.json
-python -m unittest -v tools/test_dhcp_dora_summary.py
+cd network-observations/tools && python -m unittest -v test_dhcp_dora_summary
 ```
 
 The helper does not parse PCAP or native TShark JSON. Map decoded fields into the documented input schema locally, verifying field names against the installed Wireshark/TShark version. Seven automated tests and a CLI exercise passed against hand-authored synthetic JSON fixtures in an isolated Python 3.13 container. The fixture-derived counts are documented in `tools/dhcp-dora-summary-validation.md`. No DHCP server/client, packet capture, lease, or live network was used.
