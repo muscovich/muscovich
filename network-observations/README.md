@@ -32,6 +32,7 @@ This project focuses on controlled experiments, packet-level inspection, and rep
 - [PMTU packet summary helper](tools/pmtu-summary.py)
 - [Linux conntrack state and evidence review](completion-notes/18-linux-conntrack-state-review.md)
 - [DHCP DORA protocol review](completion-notes/09-dhcp-dora-protocol-review.md)
+- [DHCPv6 exchange protocol review](completion-notes/19-dhcpv6-exchange-protocol-review.md)
 
 ## Tools and technical references
 
@@ -48,6 +49,8 @@ This project focuses on controlled experiments, packet-level inspection, and rep
 - [Synthetic neighbor cache summary validation](tools/neigh-summary-validation.md)
 - [DHCPv4 DORA sequence summary helper](tools/dhcp-dora-summary.md)
 - [Synthetic DHCP DORA helper validation](tools/dhcp-dora-summary-validation.md)
+- [DHCPv6 exchange summary helper](tools/dhcpv6-exchange-summary.md)
+- [Synthetic DHCPv6 exchange summary validation](tools/dhcpv6-exchange-summary-validation.md)
 - [Linux socket diagnostics](tools/linux-socket-diagnostics-reference.md)
 - [Privacy-conscious socket inventory helper](tools/socket-inventory.py)
 - [Python TCP loopback observer](tools/python-loopback-socket-observer.py)
@@ -75,6 +78,7 @@ The lab documents are procedures until the experiment is actually run. Results, 
 - Run the conntrack sysctl summary helper on an authorised Linux host and record a redacted snapshot with kernel/namespace context.
 - Run the neighbor-cache summary helper against an authorised Linux `ip -j neigh` snapshot and compare the redacted aggregate with route and ICMPv6/ARP observations.
 - Run the DHCP DORA helper against an authorised offline capture and compare its sequence classifications with packet-level review; distinguish initial DORA from renewal/rebinding traffic.
+- Run the DHCPv6 exchange summary helper against an authorised offline capture and compare standard, Rapid Commit, Renew, and Rebind classifications with packet-level review.
 
 ## Status
 
@@ -99,3 +103,5 @@ The conntrack sysctl summary helper reads only five allowlisted kernel sysctl fi
 The neighbor-cache summary helper processes saved `ip -j neigh` JSON and reports only aggregate address-family, state, and router-flag counts. Seven tests and a CLI exercise passed against synthetic fixtures in an isolated Linux container. No real neighbor table, route, ARP/NDP packet, or user device was inspected.
 
 The DHCPv4 DORA helper groups normalised event records in memory by transaction ID and client hardware address, then reports aggregate message counts and ordered DISCOVER/OFFER/REQUEST/ACK classifications without emitting those identifiers. Seven tests and a CLI exercise passed against hand-authored synthetic JSON in an isolated container. It is a sequence heuristic, not a complete DHCP state machine. No PCAP, DHCP client/server, lease, or live network evidence was accessed; offline capture analysis remains planned.
+
+The DHCPv6 exchange review is based on RFC 9915 (January 2026) and the current IANA DHCPv6 message-type registry. A new normalised-event helper distinguishes the standard four-message Solicit/Advertise/Request/Reply pattern, Rapid Commit Solicit/Reply, and selected maintenance exchanges. Seven tests, Python compilation, and a CLI exercise passed using synthetic fixtures in an isolated Python 3.13.5 Linux container. The helper groups records using an analyst-supplied opaque capture-local exchange key rather than treating the short transaction ID as globally unique. No DHCPv6 capture, endpoint, DUID, address assignment, or live network was accessed; offline packet-level comparison remains planned.
