@@ -38,6 +38,14 @@ Use a host or disposable VM you own or are authorized to test. Use a normal HTTP
 - Handshake packet sequence
 - Capture limitations, including TLS 1.3 encryption of later handshake details
 
+## Local verified TLS exercise
+
+The repository now includes `tools/tls_loopback_probe.py`, which creates a TLS server and client on IPv4 loopback only (`127.0.0.1`). The client requires a trusted CA and verifies the DNS hostname `localhost`; the two endpoints exchange fixed marker bytes. It reports negotiated TLS version/cipher and the peer DNS SAN without printing certificate or private-key contents.
+
+Three unit tests and Python compilation passed. An assistant-executed integration run in an isolated Linux container used a temporary self-signed certificate with a `DNS:localhost` SAN. Client and server negotiated TLS 1.3 with `TLS_AES_256_GCM_SHA384`, hostname verification succeeded, and the marker exchange completed. The temporary certificate and private key were not committed.
+
+This is genuine loopback socket-level TLS evidence, not a packet capture or evidence from the user's device. The next step is to capture only this controlled loopback exchange in an authorised local environment and compare the packet dissector's visible fields with the socket results. No external endpoint was contacted.
+
 ## References
 
 - RFC 8446 - TLS 1.3: https://www.rfc-editor.org/rfc/rfc8446
