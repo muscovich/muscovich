@@ -17,6 +17,8 @@ This project focuses on controlled experiments, packet-level inspection, and rep
 - [HTTP request and response inspection on loopback](http-loopback-inspection.md)
 - [Traceroute and ICMP path analysis](traceroute-icmp-path-analysis.md)
 - [TLS handshake and certificate inspection](tls-handshake-certificate-inspection.md)
+- [Verified TLS loopback probe](tools/tls-loopback-probe.md)
+- [TLS loopback probe validation](tools/tls-loopback-probe-validation.md)
 - [Linux routing and ARP neighbor analysis](linux-routing-arp-neighbour-analysis.md)
 - [Linux host firewall inspection with nftables](nftables-host-firewall-inspection.md)
 - [Linux socket and firewall correlation lab](labs/linux-socket-firewall-correlation.md)
@@ -70,6 +72,7 @@ The lab documents are procedures until the experiment is actually run. Results, 
 - Inspect a TLS handshake and certificate verification result using a normal client connection.
 - Inspect Linux routes, neighbor-cache state, and ARP resolution on an authorised local system.
 - Perform live TLS handshake and certificate verification, recording actual negotiated parameters and packet observations.
+- Extend the verified loopback TLS exercise with an authorised packet capture and compare visible handshake fields with the client/server socket results.
 - Perform live Linux route and neighbor-cache inspection, recording redacted command output and any observed ARP packets.
 - Review nftables chains and rules using read-only commands, then correlate them with local listening sockets.
 - Run the IPv4 PMTU lab and record actual ICMP and fragment evidence from the isolated namespace path.
@@ -105,3 +108,6 @@ The neighbor-cache summary helper processes saved `ip -j neigh` JSON and reports
 The DHCPv4 DORA helper groups normalised event records in memory by transaction ID and client hardware address, then reports aggregate message counts and ordered DISCOVER/OFFER/REQUEST/ACK classifications without emitting those identifiers. Seven tests and a CLI exercise passed against hand-authored synthetic JSON in an isolated container. It is a sequence heuristic, not a complete DHCP state machine. No PCAP, DHCP client/server, lease, or live network evidence was accessed; offline capture analysis remains planned.
 
 The DHCPv6 exchange review is based on RFC 9915 (January 2026) and the current IANA DHCPv6 message-type registry. A new normalised-event helper distinguishes the standard four-message Solicit/Advertise/Request/Reply pattern, Rapid Commit Solicit/Reply, and selected maintenance exchanges. Seven tests, Python compilation, and a CLI exercise passed using synthetic fixtures in an isolated Python 3.13.5 Linux container. The helper groups records using an analyst-supplied opaque capture-local exchange key rather than treating the short transaction ID as globally unique. No DHCPv6 capture, endpoint, DUID, address assignment, or live network was accessed; offline packet-level comparison remains planned.
+
+
+The verified TLS loopback probe performs a real TLS handshake and fixed application-data exchange on 127.0.0.1 using a locally supplied certificate, mandatory trust validation, and hostname checking. Three unit tests, Python compilation, and an integration run passed in an isolated Linux container using temporary self-signed localhost certificate material. The integration negotiated TLS 1.3 with TLS_AES_256_GCM_SHA384 and successfully verified the localhost SAN. No external service or user device was accessed; no packet capture was collected, and private-key material was not committed.
