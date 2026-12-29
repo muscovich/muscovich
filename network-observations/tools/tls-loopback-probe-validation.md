@@ -21,12 +21,12 @@ python3 -m unittest -v
 Observed result:
 
 ```text
-Ran 3 tests in 0.004s
+Ran 5 tests in 0.698s
 
 OK
 ```
 
-The tests cover the fixed loopback destination and marker separation, missing certificate rejection, and missing private-key rejection.
+The five tests cover the fixed loopback destination and marker separation, missing certificate rejection, missing private-key rejection, a successful verified localhost handshake, and rejection of a trusted certificate with a non-matching DNS SAN. The two certificate-dependent tests create temporary one-day self-signed certificates with OpenSSL; all generated key material stays outside the repository.
 
 Python compilation also completed successfully:
 
@@ -55,3 +55,10 @@ These are actual results from the assistant-executed local loopback test, not ob
 - The self-signed certificate was trusted explicitly for this isolated test; this does not establish public-CA trust.
 - Certificate revocation, browser trust stores, ALPN negotiation, and network middleboxes were not tested.
 - No certificate or private-key material is included in the repository.
+
+
+## Additional hostname-verification regression tests (2026-12-29)
+
+The updated test file was executed with Python 3.13.5 and OpenSSL 3.5.5 in the isolated Linux container. The five tests passed, including a positive loopback handshake with a trusted `DNS:localhost` certificate and a negative test where the certificate was trusted but its SAN was `not-localhost`. The latter raised `ssl.SSLCertVerificationError`, confirming that trust-anchor acceptance alone does not bypass hostname verification.
+
+The fixtures were generated at runtime in temporary directories and removed after each test. No packet capture, external endpoint, or user device was involved. Python bytecode compilation also succeeded for the probe and test modules.
