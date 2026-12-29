@@ -1,6 +1,6 @@
 # TLS Live Evidence Capture Plan
 
-**Evidence level:** Procedure and desk analysis only. No live TLS output or packet capture is included.
+**Evidence level:** Verified local loopback socket-level TLS experiment plus procedure and desk analysis. No packet capture or external-service evidence is included.
 
 ## Purpose
 
@@ -52,3 +52,8 @@ This is genuine loopback socket-level TLS evidence, not a packet capture or evid
 - Python ssl module: https://docs.python.org/3/library/ssl.html
 - OpenSSL s_client: https://docs.openssl.org/3.0/man1/openssl-s_client/
 - Wireshark TLS display filter reference: https://www.wireshark.org/docs/dfref/t/tls.html
+
+
+## TLS 1.3 packet visibility note
+
+The companion `tls13-packet-evidence-boundaries.md` note clarifies that ClientHello and ServerHello are normally visible in a conventional passive capture, while EncryptedExtensions and later handshake messages are encrypted. Endpoint-side certificate verification and passive packet visibility must be reported as separate evidence sources. The note is standards-based desk research; it does not claim a packet capture was collected.
