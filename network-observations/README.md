@@ -19,6 +19,7 @@ This project focuses on controlled experiments, packet-level inspection, and rep
 - [TLS handshake and certificate inspection](tls-handshake-certificate-inspection.md)
 - [Verified TLS loopback probe](tools/tls-loopback-probe.md)
 - [TLS loopback probe validation](tools/tls-loopback-probe-validation.md)
+- [TLS 1.3 packet-evidence visibility boundaries](tls13-packet-evidence-boundaries.md)
 - [Linux routing and ARP neighbor analysis](linux-routing-arp-neighbour-analysis.md)
 - [Linux host firewall inspection with nftables](nftables-host-firewall-inspection.md)
 - [Linux socket and firewall correlation lab](labs/linux-socket-firewall-correlation.md)
@@ -72,7 +73,7 @@ The lab documents are procedures until the experiment is actually run. Results, 
 - Inspect a TLS handshake and certificate verification result using a normal client connection.
 - Inspect Linux routes, neighbor-cache state, and ARP resolution on an authorised local system.
 - Perform live TLS handshake and certificate verification, recording actual negotiated parameters and packet observations.
-- Extend the verified loopback TLS exercise with an authorised packet capture and compare visible handshake fields with the client/server socket results.
+- Extend the verified loopback TLS exercise with an authorised packet capture and compare visible handshake fields with the client/server socket results; the TLS 1.3 encrypted-handshake visibility limits are documented.
 - Perform live Linux route and neighbor-cache inspection, recording redacted command output and any observed ARP packets.
 - Review nftables chains and rules using read-only commands, then correlate them with local listening sockets.
 - Run the IPv4 PMTU lab and record actual ICMP and fragment evidence from the isolated namespace path.
@@ -111,3 +112,6 @@ The DHCPv6 exchange review is based on RFC 9915 (January 2026) and the current I
 
 
 The verified TLS loopback probe performs a real TLS handshake and fixed application-data exchange on 127.0.0.1 using a locally supplied certificate, mandatory trust validation, and hostname checking. Three unit tests, Python compilation, and an integration run passed in an isolated Linux container using temporary self-signed localhost certificate material. The integration negotiated TLS 1.3 with TLS_AES_256_GCM_SHA384 and successfully verified the localhost SAN. No external service or user device was accessed; no packet capture was collected, and private-key material was not committed.
+
+
+The TLS loopback regression suite now includes a positive certificate-verification integration test and a negative hostname-mismatch test. Five tests passed in an assistant-executed isolated Linux run with Python 3.13.5 and OpenSSL 3.5.5; ephemeral certificate and key fixtures were created in temporary directories and were not committed. A separate standards-based note documents TLS 1.3 passive-capture visibility limits. Packet capture and comparison against endpoint socket results remain outstanding.
