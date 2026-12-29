@@ -29,7 +29,7 @@ The tool binds only to `127.0.0.1` on an ephemeral port, requires certificate va
 
 ## Validation
 
-The repository tests cover loopback-only scope and missing-file handling. A separate assistant-executed integration run used a temporary local self-signed certificate with `DNS:localhost`; generated certificate/key material remained outside the repository and was deleted with the temporary directory.
+The repository tests cover loopback-only scope, missing-file handling, a successful trusted localhost handshake, and rejection of a trusted certificate whose SAN does not match `localhost`. The certificate-dependent tests create one-day self-signed fixtures with the OpenSSL CLI in temporary directories; they skip when OpenSSL is unavailable. Generated certificate/key material is never written into the repository.
 
 ## References
 
